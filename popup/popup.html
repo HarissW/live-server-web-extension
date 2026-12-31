@@ -4,62 +4,81 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Document</title>
+    <meta name="color-scheme" content="light dark">
+    <title>Live Server Web Extension</title>
+    <link rel="stylesheet" href="./css/button.css">
     <link rel="stylesheet" href="./css/style.css">
 </head>
 
 <body>
     <div class="header">
         Live Server
-        <div></div>
         Web Extension
-
-        <p>"Makes your existing server live"</p>
+        <p>&ldquo;Makes your existing server live&rdquo;</p>
     </div>
-    <div class="content">
+
+    <main class="content">
         <div class="row">
             <label class="form-label" for="liveReloadCheck">Live Reload</label>
             <div class="tg-list">
                 <div class="tg-list-item">
-                    <input class="tgl tgl-ios" id="liveReloadCheck" type="checkbox" />
-                    <label class="tgl-btn" for="liveReloadCheck"></label>
+                    <input class="tgl tgl-ios" id="liveReloadCheck" type="checkbox" aria-label="Live Reload">
+                    <label class="tgl-btn" for="liveReloadCheck" aria-hidden="true"></label>
                 </div>
             </div>
         </div>
 
         <div class="row">
-            <div>
-                <input type="checkbox" id="noProxyCheckBox">
-                <label for="noProxyCheckBox">I don't want proxy setup (recommended)</label>
+            <div class="check-line">
+                <input type="checkbox" id="noProxyCheckBox" aria-controls="serverSetup">
+                <label for="noProxyCheckBox">I don&rsquo;t want proxy setup (recommended)</label>
             </div>
+            <p class="hint" id="setupHint">Both modes use the Live Server Address below. Direct mode also needs the
+                Actual Server Address; proxy mode opens the application through Live Server.</p>
         </div>
 
-        <div id="serverSetup">
-            <div class="row">
+        <div id="serverSetup" class="show" aria-describedby="setupHint">
+            <div class="row" id="actualServerRow">
                 <div>
                     <label class="form-label" for="actualServer">Actual Server Address</label>
-                    <input class="form-control" type="text" id="actualServer" placeholder="http://Your Server Address">
+                    <input class="form-control" type="text" id="actualServer" name="actualServer"
+                        placeholder="http://localhost:8080/" autocomplete="off" autocapitalize="off"
+                        spellcheck="false" inputmode="url" maxlength="2048">
+                    <p class="hint">The address that renders your application (XAMPP, WAMP, IIS, Node&hellip;).</p>
                 </div>
             </div>
 
             <div class="row">
                 <div>
                     <label class="form-label" for="liveServer">Live Server Address</label>
-                    <input class="form-control" type="text" id="liveServer" placeholder="Eg. http://127.0.0.1:5500/">
-                    <a class="short-right-label" target="_blank" href="https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer">Install Live Server</a>
+                    <input class="form-control" type="text" id="liveServer" name="liveServer"
+                        placeholder="http://127.0.0.1:5500/" autocomplete="off" autocapitalize="off"
+                        spellcheck="false" inputmode="url" maxlength="2048">
+                    <a class="short-right-label" target="_blank" rel="noopener noreferrer"
+                        href="https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer">Install
+                        Live Server</a>
                 </div>
             </div>
+
             <div class="row">
-                <button class="btn" id="submitBtn" disabled>Apply</button>
+                <button class="btn" id="submitBtn" type="button">Apply</button>
             </div>
         </div>
-    </div>
-    <div class="footer">
-        <a target="_blank" href="https://github.com/ritwickdey/live-server-web-extension">Need Help?</a>
-        <p>NOTE: You need two server. Live Server will give `live` power of your existing server (May be Wamp, XAMPP, IIS
-            or Node.js)</p>
-    </div>
+
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+    </main>
+
+    <footer class="footer">
+        <a target="_blank" rel="noopener noreferrer"
+            href="https://github.com/ritwickdey/live-server-web-extension">Need Help?</a>
+        <p>NOTE: you need two servers. Live Server gives the &ldquo;live&rdquo; power to your existing server
+            (XAMPP, WAMP, IIS or Node.js).</p>
+        <p class="privacy">Addresses are stored only in this browser. The extension uses no analytics, sync service or
+            remote server of its own; live reload uses only the server you configure.</p>
+        <button class="link-btn" id="clearBtn" type="button">Clear saved settings</button>
+    </footer>
+
+    <script src="../shared/config.js"></script>
     <script src="./popup.js"></script>
 </body>
 

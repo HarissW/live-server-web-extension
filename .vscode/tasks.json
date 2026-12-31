@@ -1,12 +1,22 @@
 {
-    // See https://go.microsoft.com/fwlink/?LinkId=733558
-    // for the documentation about the tasks.json format
     "version": "2.0.0",
     "tasks": [
         {
-            "taskName": "Build",
+            "label": "Build extension",
             "type": "shell",
-            "command": "web-ext build -o -i=\"img/screenshots/**\" \"sampleTest/**\" && echo Done!"
+            "command": "npm run build",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Test extension",
+            "type": "shell",
+            "command": "npm test",
+            "group": "test",
+            "problemMatcher": []
         }
     ]
 }

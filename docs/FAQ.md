@@ -1,37 +1,40 @@
-# Frequently Asked Questions
+# FAQ
 
-<br>
+## Pourquoi le fichier PHP est-il téléchargé au lieu d’être exécuté ?
 
-### PHP will download instead of executing
-I'm new to this live-server thing. I have used it for *`.html`* pages, and it worked flawlessly! But now, when I want to use it for php pages, it downloads the .php file instead of executing it.
+Parce que l’Actual Server Address pointe vers un serveur statique qui ne transmet pas le fichier à un interpréteur PHP. Installez et démarrez Apache/PHP, XAMPP, WAMP, MAMP ou une autre solution qui exécute PHP, puis ouvrez l’adresse de cette application.
 
-**Answer:**  
-1. [The Common Misconception](#the-common-misconception)
-2. You will need to install a server on your machine or download the necessary requirements. Here is a Stackoverflow question: [PHP server on local machine?](https://stackoverflow.com/questions/1678010/php-server-on-local-machine)
-	+ [PHP](http://php.net/downloads.php) (just the preprocessor without apache)
-	+ [XAMPP](https://www.apachefriends.org/index.html) (cross-platform)
-	+ [MAMP](https://www.mamp.info/en/downloads/) (mac)
-	+ [WAMP](http://www.wampserver.com/en/) (windows)
-3. Visit the ***Actual Server Address***: `http://localhost/[workspace]`, not the VS Code extension's ***Live Server Address***: `http://127.0.0.1:5500/`  
+Live Server ne transforme pas un fichier `.php` en page exécutée ; il ne fait que fournir le rechargement.
 
-<br><br><hr><br>
+## Pourquoi faut-il deux serveurs ?
 
-### Why do I have to run a separate server 
-Hi, I wonder why I have to run my own server when the vscode extension will start one at: `http://127.0.0.1:5500/`, when I go live?
+Live Server fournit le canal de rechargement et, en mode proxy, peut servir l’application. Votre application a néanmoins besoin d’un serveur capable d’exécuter son code : PHP, Node.js, .NET, etc. L’extension ne remplace pas ce serveur.
 
-**Answer:**  
-The two main reasons are the flexibility, and the complexity of server-side environment.
-For instance, in order to be able to use this add-on in all environments and not to 
-prevent the user from a specific php verion, or running Apache with PHP.
-It is therefore preferable that you as a user can decide for yourself which environment to use. 
-Another thing is that the server side is heavier than the client side because it needs a 
-larger server environment to run- and preprocess your code in PHP, NodeJS or .NET.
+## Quelle adresse utiliser ?
 
-<br><br><hr>
->## The Common Misconception
->Neither the browser add-on nor the VS Code extension will host a server for: `PHP`, `.NET` or `NodeJS`.
-This add-on will give you the *reloading function*, so you do not need to refresh the webpage every time you save.
->
->The reason I built this browser add-on is to delight the experience of server-side programming. 
-The server-side is heavier than the client-side because it needs a larger server environment to 
-run and preprocess your code in: `PHP`, `NodeJS` or `.NET`.
+- **Actual Server Address** : l’adresse qui affiche votre application, par exemple `http://localhost:8080/app/`.
+- **Live Server Address** : l’adresse du serveur Live Server, par exemple `http://127.0.0.1:5500/`.
+
+En mode direct, les deux sont obligatoires. En mode proxy, seule l’adresse Live Server est nécessaire dans le popup, mais elle est toujours obligatoire pour limiter la connexion à une origine explicite.
+
+## L’extension fonctionne-t-elle sur tous les navigateurs ?
+
+Le manifeste est conçu pour Chrome, Edge, Brave, Opera et Firefox. Les versions minimales sont Chrome/Edge/Brave/Opera 121+ et Firefox 140+ sur ordinateur (142+ sur Android). Safari n’est pas une cible de cette version.
+
+Pour un essai local, chargez la racine du dépôt comme extension non empaquetée dans Chromium ou comme module temporaire dans Firefox. Les tests automatisés ne remplacent pas un essai sur votre version exacte du navigateur.
+
+## Pourquoi l’extension demande-t-elle l’accès aux pages HTTP(S) ?
+
+Le content script doit pouvoir trouver une application locale ou privée dont l’adresse est choisie par l’utilisateur. Il ne se connecte cependant qu’aux pages correspondant à la configuration validée. Le manifeste ne contient pas de large permission `host_permissions` supplémentaire.
+
+## L’extension envoie-t-elle mes données à un service tiers ?
+
+Elle n’a ni outil d’analyse ni serveur propre. La seule connexion WebSocket intentionnelle est celle vers le serveur Live Server que vous configurez ; le rechargement CSS peut aussi charger des feuilles de style same-origin. La handshake peut contenir les métadonnées standards du navigateur, notamment l’Origin et l’adresse IP. Consultez [PRIVACY.md](../PRIVACY.md) pour le détail.
+
+## Comment supprimer mes adresses enregistrées ?
+
+Ouvrez le popup et cliquez sur **Clear saved settings**. Vous pouvez aussi désactiver **Live Reload**. Les adresses sont stockées dans `chrome.storage.local`, pas dans la synchronisation du navigateur.
+
+## Que faire si la reconnexion échoue ?
+
+Vérifiez que le serveur Live Server est démarré, que le port et le chemin sont corrects et que le serveur accepte les connexions `/ws`. L’extension utilise un timeout et un backoff dont le délai maximal est borné ; elle réessaie tant que la configuration reste active.

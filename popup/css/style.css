@@ -1,8 +1,37 @@
-@import "button.css";
+/* ------------------------------------------------------------------ *
+ * Theme
+ * ------------------------------------------------------------------ */
 
+:root {
+    color-scheme: light dark;
 
-*, 
-*::after, 
+    --bg: #ffffff;
+    --bg-alt: #d5d5d5;
+    --text: #1f1f1f;
+    --text-muted: #5f5f5f;
+    --border: #9c9696;
+    --accent: #8e44ad;
+    --accent-strong: #007bff;
+    --error: #b00020;
+    --ok: #1b7f3b;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #202124;
+        --bg-alt: #2f3033;
+        --text: #e8eaed;
+        --text-muted: #9aa0a6;
+        --border: #5f6368;
+        --accent: #c586e0;
+        --accent-strong: #4dabf7;
+        --error: #ff8a8a;
+        --ok: #7ee2a8;
+    }
+}
+
+*,
+*::after,
 *::before {
     box-sizing: border-box;
     font-size: 15px;
@@ -11,10 +40,25 @@
 }
 
 body {
-    width: 250px;
+    width: 300px;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
     margin-bottom: 0;
     padding-bottom: 0;
 }
+
+/* Visible focus for keyboard users (the original removed every outline). */
+input:focus-visible,
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: 1px;
+}
+
+/* ------------------------------------------------------------------ *
+ * Layout
+ * ------------------------------------------------------------------ */
 
 .header {
     text-align: center;
@@ -23,7 +67,8 @@ body {
     letter-spacing: 0.9px;
     padding: 15px 0px;
     display: block;
-    background-color: #d5d5d5;
+    background-color: var(--bg-alt);
+    color: var(--text);
 }
 
 .header > p {
@@ -38,14 +83,22 @@ body {
     font-size: 18px;
     font-weight: 600;
     letter-spacing: 0.9px;
-    background-color: #d5d5d5;
+    background-color: var(--bg-alt);
+    color: var(--text);
     display: block;
-    padding: 5px ;
+    padding: 5px;
 }
 
 .footer > p {
     font-size: 10px;
     padding: 10px;
+    font-weight: 400;
+    letter-spacing: 0;
+}
+
+.footer > .privacy {
+    color: var(--text-muted);
+    padding-top: 0;
 }
 
 .content {
@@ -64,11 +117,30 @@ body {
 }
 
 .form-control {
-    border: 1px solid #9c9696;
+    border: 1px solid var(--border);
+    background-color: var(--bg);
+    color: var(--text);
     margin: auto;
     border-radius: 5px;
     padding: 8px 3px;
     width: 100%;
+}
+
+.check-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.check-line > input[type="checkbox"] {
+    margin-top: 3px;
+}
+
+.hint {
+    font-size: 10px;
+    color: var(--text-muted);
+    padding-top: 4px;
+    line-height: 1.35;
 }
 
 .show {
@@ -78,37 +150,103 @@ body {
 .hide {
     display: none;
 }
-input:focus, button:focus {
-    outline: none;
-}
-label[for="proxyCheckBox"], input[type="checkbox"] {
+
+input[type="checkbox"] {
     cursor: pointer;
 }
 
+/* ------------------------------------------------------------------ *
+ * Status + actions
+ * ------------------------------------------------------------------ */
+
+.status {
+    min-height: 0;
+    font-size: 11px;
+    line-height: 1.35;
+    padding-top: 8px;
+}
+
+.status:empty {
+    padding-top: 0;
+}
+
+.status-ok {
+    color: var(--ok);
+}
+
+.status-error {
+    color: var(--error);
+}
+
 .btn {
-    background-color: #F0F0F0;
-    color: #808080;
+    background-color: var(--bg-alt);
+    color: var(--text);
     border-radius: 3px;
     height: 35px;
     padding: 0 10px 0 10px;
     text-align: center;
     cursor: pointer;
     user-select: none;
-    border: 0px;
+    border: 1px solid var(--border);
 }
 
 .btn-highlight {
     color: #fff;
-    background-color: #007bff;
-    border-color: #007bff
+    background-color: var(--accent-strong);
+    border-color: var(--accent-strong);
 }
 
 .btn:disabled {
     cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.link-btn {
+    background: none;
+    border: 0;
+    color: var(--accent-strong);
+    cursor: pointer;
+    font-size: 10px;
+    padding: 0 0 8px 0;
+    text-decoration: underline;
 }
 
 .short-right-label {
     font-size: 10px;
     float: right;
     margin-right: 6px;
+}
+
+/* Respect the operating system's motion preference. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::after,
+    *::before {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
+
+/* Keep controls distinguishable when the OS replaces author colours. */
+@media (forced-colors: active) {
+    .form-control,
+    .btn,
+    .tgl-ios + .tgl-btn {
+        border: 1px solid ButtonText;
+    }
+
+    .btn-highlight {
+        forced-color-adjust: none;
+        background: Highlight;
+        color: HighlightText;
+    }
+
+    .status-error,
+    .status-ok,
+    .hint,
+    .footer > .privacy {
+        color: CanvasText;
+    }
 }

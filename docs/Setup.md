@@ -1,80 +1,72 @@
-# Setup
-#### The Common Misconception
-Neither the browser add-on nor the VS Code extension will host a server for: `PHP`, `.NET` or `NodeJS`. It will give you the *reloading function*, so you do not need to refresh the page every time you save.
+# Configuration
 
-In other words. If you just want the reload feature when working with .html files, then you do not need this add-on at all.
+Ni cette extension ni l’extension VS Code Live Server n’hébergent votre application PHP, Node.js ou .NET. Elles fournissent le rechargement automatique ; vous devez exécuter votre propre serveur.
 
-<br>
+## Prérequis
 
-***Need Help? [Watch Video Tutorial](https://www.youtube.com/watch?v=54wcX1G2GH8)***  
+1. Installer [VS Code](https://code.visualstudio.com/download).
+2. Installer l’extension VS Code [Live Server](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer).
+3. Installer cette extension dans le navigateur.
+4. Démarrer le serveur de votre application (Apache/PHP, XAMPP, WAMP, IIS, Node.js, etc.).
+5. Dans les paramètres VS Code de Live Server, activer l’intégration WebExtension :
 
-<br><br>
-
-# Direct Setup<sup><sub><sup>`Easy`</sup></sub></sup> || Proxy Setup<sup><sub><sup>`Advanced`</sup></sub></sup>
-
-### Direct Setup
-
-1. Install [VS Code](https://code.visualstudio.com/download) from Microsoft. <sup>(code editor)</sup>
-2. Install VS Code [Live Server](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer). <sup>(extension to code editor)</sup>
-3. Install the browser add-on; [Chrome](https://chrome.google.com/webstore/detail/live-server-web-extension/fiegdmejfepffgpnejdinekhfieaogmj/) or [Firefox](https://addons.mozilla.org/en-US/firefox/addon/live-server-web-extension/).
-4. Install and run a server on your machine: [Servers and Frameworks](#servers-and-frameworks)
-5. Place your app on the server you want to use and open your project there.
-6. Enter the neccesary fields (screenshot below)
-    1. **Actual Server Address:** is the address where your server is located and the port.
-    2. **Live Server Address:** is the address where your VS code extension is running.
-7. Push the `Go Live`-button in your editor's statusbar.
-8. Visit the `Actual Server Address`
-
-![two-step-image](./../img/screenshots/direct-setup.png)
-
-<br><hr>
-
-### Proxy Setup
-1. Install [VS Code](https://code.visualstudio.com/download) from Microsoft. <sup>(code editor)</sup>
-2. Install VS Code [Live Server](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer). <sup>(extension to code editor)</sup>
-3. Install the browser add-on; [Chrome](https://chrome.google.com/webstore/detail/live-server-web-extension/fiegdmejfepffgpnejdinekhfieaogmj/) or [Firefox](https://addons.mozilla.org/en-US/firefox/addon/live-server-web-extension/).
-4. Install and run a server on your machine: [Servers and Frameworks](#servers-and-frameworks)
-5. Place your app on the server you want to use and open your project there.
-6. Enter the neccesary values (code block below)
-    1. **enable:** whether it is enabled or not.
-    2. **baseUri:** is the path to the folder you want proxy from. The path is relative to the workspace.
-    3. **proxyUri:** is the address where your server (xampp or similar server) is located, and the port.
-7. Push the `Go Live`-button in your editor's statusbar.
-
-*`.vscode/settings.json`*
-```js
+```jsonc
 {
-    // Mainly for static files
-    "liveServer.settings.useWebExt": true,
-
-    // This means that you change your real URL (current PHP url) 
-    // to another URL (which Live Sever starts).
-    "liveServer.settings.proxy": {
-        "enable": true,                             //   i. enabled
-        "baseUri": "/",                             //  ii. workspace
-        "proxyUri": "http://localhost:80/workspace" // iii. actual address
-    },
+    "liveServer.settings.useWebExt": true
 }
-
 ```
->**Note:** You need to stay on the new host that will be provided by Live Server.
 
-<br><br><br>
+## Configuration directe
 
-# Servers and Frameworks
+Cette configuration est adaptée lorsque votre application est servie par un serveur distinct de Live Server.
 
+1. Dans le popup de l’extension, cocher **I don’t want proxy setup**.
+2. Renseigner **Actual Server Address**, par exemple `http://localhost:8080/app/` : c’est l’adresse qui affiche votre application.
+3. Renseigner **Live Server Address**, par exemple `http://127.0.0.1:5500/` : c’est l’adresse du serveur Live Server.
+4. Activer **Live Reload**, puis cliquer sur **Apply**.
+5. Dans VS Code, cliquer sur **Go Live**.
+6. Ouvrir l’Actual Server Address dans le navigateur.
 
-### PHP
-+ [PHP](http://php.net/downloads.php) <sup><sub>`just the preprocessor`</sub></sup>
-+ [XAMPP](https://www.apachefriends.org/index.html) <sup><sub>`cross-platform`</sub></sup>
-+ [MAMP](https://www.mamp.info/en/downloads/) <sup><sub>`mac`</sub></sup>
-+ [WAMP](http://www.wampserver.com/en/) <sup><sub>`windows`</sub></sup>
+Les deux adresses sont obligatoires en mode direct. L’extension n’ouvre pas de WebSocket depuis une page qui ne correspond pas à l’Actual Server Address.
 
+## Configuration proxy
 
-### NodeJS
-+ [ExpressJS](https://expressjs.com/en/starter/installing.html) <sup><sub>`cross-platform`</sub></sup>
+Dans le mode proxy, Live Server ouvre l’application et la transmet à votre serveur. La page doit être ouverte depuis l’adresse Live Server.
 
+Dans `.vscode/settings.json` du projet :
 
-### .Net
-+ [DotNet Core](https://www.microsoft.com/net/learn/get-started/windows) <sup><sub>`cross-platform`</sub></sup>
-+ [IIS](https://www.iis.net/) <sup><sub>`windows`</sub></sup>
+```jsonc
+{
+    "liveServer.settings.useWebExt": true,
+    "liveServer.settings.proxy": {
+        "enable": true,
+        "baseUri": "/",
+        "proxyUri": "http://localhost:8080/app"
+    }
+}
+```
+
+Adaptez `proxyUri` à votre serveur réel. Puis, dans le popup de l’extension :
+
+1. Laisser **I don’t want proxy setup** décoché.
+2. Renseigner explicitement **Live Server Address**, par exemple `http://127.0.0.1:5500/`.
+3. Activer **Live Reload** et cliquer sur **Apply**.
+4. Ouvrir l’application depuis cette adresse Live Server.
+
+L’Actual Server Address n’est pas nécessaire en mode proxy, mais **Live Server Address l’est**. Sans cette adresse, l’extension refuse d’ouvrir une connexion depuis une page arbitraire.
+
+## Serveurs et frameworks
+
+- PHP : [PHP](https://www.php.net/downloads.php), [XAMPP](https://www.apachefriends.org/index.html), [MAMP](https://www.mamp.info/en/), [WAMP](https://www.wampserver.com/en/).
+- Node.js : [Express](https://expressjs.com/).
+- .NET : [ASP.NET Core](https://dotnet.microsoft.com/apps/aspnet), IIS.
+
+Pour PHP, assurez-vous que le serveur exécute PHP et ne se contente pas de télécharger le fichier source.
+
+## Dépannage
+
+- **La page ne se recharge pas** : vérifiez que Live Server est démarré, que `useWebExt` est activé et que les deux adresses sont correctes.
+- **Le PHP est téléchargé** : votre Actual Server Address pointe probablement vers un serveur statique au lieu d’un interpréteur PHP.
+- **La connexion WebSocket est refusée** : vérifiez le port, le chemin et que le serveur accepte les connexions `/ws`. Si la page impose sa propre CSP `connect-src`, autorisez également l’origine `ws://` ou `wss://` du serveur Live Server configuré dans cette page.
+- **Un serveur distant utilise HTTP** : privilégiez HTTPS/WSS pour éviter l’exposition des données en clair.
+- **Les paramètres sont perdus** : utilisez le stockage local du navigateur et vérifiez que vous n’avez pas cliqué sur **Clear saved settings**.
