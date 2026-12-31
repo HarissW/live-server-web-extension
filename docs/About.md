@@ -1,51 +1,42 @@
-# About
+# À propos
 
-### That's why I built this extension.
-The reason I built this browser add-on is to delight the experience of server-side programming. 
-Many of you have probably experienced the frustration when you work with server side code and 
-that you have to manually update the webpage every time you save the document.
+Cette extension complète l’extension VS Code Live Server pour les applications servies par PHP, Node.js, .NET ou un autre serveur dynamique. Elle recharge la page lorsque Live Server signale une modification, au lieu de demander une actualisation manuelle.
 
-Therefore, I've chosen to build an additional add-on to an already existing vscode extension, 
-thus providing the option of live reload when working with a particular framework or server.
+![Illustration du fonctionnement](./../img/screenshots/live-server-web-extension.gif)
 
-<br>
+## Structure du code
 
-![Illustration GIF-image](./../img/screenshots/live-server-web-extension.gif)
-
-<br><br>
-
-# Code Insight
-```js
-master/
-┃
-┣━━img/          // Folder with images
-┃
-┣━━popup/        // Folder for the popup page
-┃
-┣━━manifest.json // Initiate the extension to app store
-┣━━background.js // Background script
-┗━━reload.js     // Reload functionality
+```text
+manifest.json          Manifeste MV3 multi-navigateurs
+background.js          Stockage local et relais des messages
+reload.js              Content script et gestion des WebSocket
+shared/config.js       Validation et normalisation partagées
+popup/                 Interface de configuration
+img/                   Icônes et captures
+tests/                 Tests node:test avec mocks WebExtension
 ```
-<br>
 
-#### manifest.json
-The manifest.json file is a JSON-formatted file, and is the only file that every extension using WebExtension APIs must contain.
+## Choix d’architecture
 
-Using manifest.json, you specify basic metadata about your extension such as the name and version  
+### `background.js`
 
-[Read more...](https://developer.mozilla.org/en-US/Add-ons/WebExtensions/manifest.json)
+Chrome, Edge, Brave et Opera exécutent ce fichier comme service worker MV3. Firefox utilise les scripts d’arrière-plan d’une page d’événement. Le manifeste déclare donc `background.service_worker` et `background.scripts` ; chaque navigateur utilise celui qu’il supporte.
 
-<br>
+Le script ne fait aucun appel réseau. Il lit et écrit uniquement la configuration dans `chrome.storage.local`, puis diffuse les changements aux onglets.
 
-#### background.js
-Background scripts are the place to put code that needs to maintain long-term state, or perform long-term operations, independently of the lifetime of any particular web pages or browser windows.
+### `reload.js`
 
-Background scripts are loaded as soon as the extension is loaded and stay loaded until the extension is disabled or uninstalled. You can use any of the WebExtension APIs in the script, as long as you have requested the necessary permissions.  
+Le content script valide la configuration avant d’ouvrir un WebSocket. Il vérifie que la page courante appartient au serveur configuré, gère les timeouts et les reconnexions, puis recharge la page ou uniquement les feuilles de style same-origin.
 
-[Read more...](https://developer.mozilla.org/en-US/Add-ons/WebExtensions/manifest.json/background)
+Il ne transmet pas le texte des pages et n’injecte aucun code dans leur contexte principal.
 
-<br>
+### `shared/config.js`
 
-#### reload.js
-info is needed...  
-*[all through you can use the npm package [live-server](https://www.npmjs.com/package/live-server)]*
+Ce module sans dépendance est chargé dans le popup, le content script et le background. Il centralise la validation des URL, la construction des endpoints `ws://`/`wss://` et l’assainissement des configurations.
+
+## Documentation complementary
+
+- [Configuration](./Setup.md)
+- [FAQ](./FAQ.md)
+- [Confidentialité](../PRIVACY.md)
+- [Sécurité](../SECURITY.md)
